@@ -5,6 +5,7 @@ import type { CurrentColorsPalette } from "./CurrentColorsPalette";
 export type PaletteLike = Palette | CurrentColorsPalette;
 
 export class PaletteService {
+  static storageKey = "piskel.palettes";
   dynamicPalettes: PaletteLike[];
   localStorageGlobal: Storage;
 
@@ -15,7 +16,9 @@ export class PaletteService {
   }
 
   getPalettes(): PaletteLike[] {
-    const palettesString = this.localStorageGlobal.getItem("piskel.palettes");
+    const palettesString = this.localStorageGlobal.getItem(
+      PaletteService.storageKey
+    );
     const palettes: Palette[] = (JSON.parse(String(palettesString)) || []).map(
       function (palette: Palette) {
         return Palette.fromObject(palette);
@@ -68,7 +71,7 @@ export class PaletteService {
       return this.dynamicPalettes.indexOf(palette) === -1;
     });
     this.localStorageGlobal.setItem(
-      "piskel.palettes",
+      PaletteService.storageKey,
       JSON.stringify(palettes)
     );
     $.publish(Events.PALETTE_LIST_UPDATED);

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-const root = "http://127.0.0.1:15262",
+const root = `http://127.0.0.1:${Number(process.env.PISKEL_TEST_PORT ?? 15262)}`,
   editor = "/p/create/sprite/";
 test("landing → blank editor, editor brand → home, every example opens distinct editable frames", async ({
   page,
@@ -14,8 +14,8 @@ test("landing → blank editor, editor brand → home, every example opens disti
     "/brand/piskel-tab.png"
   );
   await page
+    .locator(".lead-action")
     .getByRole("link", { name: "Create Sprite", exact: true })
-    .first()
     .click();
   await expect(page).toHaveURL(root + editor);
   await expect(page.locator(".piskel-name")).toHaveText("New Piskel");
@@ -28,7 +28,7 @@ test("landing → blank editor, editor brand → home, every example opens disti
   ).toBeVisible();
   for (const name of ["Moon moth", "Pond scout", "Ember lamp"]) {
     await page.getByRole("link", { name: "Piskel home" }).click();
-    await page.locator(".tile").filter({ hasText: name }).click();
+    await page.getByRole("link", { name: `Open ${name}`, exact: true }).click();
     await expect(page.locator(".piskel-name")).toHaveText(name);
     expect(
       await page.evaluate(() => {

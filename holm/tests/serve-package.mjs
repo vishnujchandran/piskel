@@ -7,13 +7,15 @@ import { pathToFileURL } from "node:url";
 import { Readable } from "node:stream";
 import { host } from "./fixture.mjs";
 const pkg = path.resolve(process.argv[2] ?? "dist/holm"),
+  // An optional loopback-only visual review supplies static files, never API code.
+  overlay = process.argv[3] ? fs.realpathSync(process.argv[3]) : null,
   web = path.join(pkg, "web"),
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sprite-test-"));
 fs.cpSync(path.join(pkg, "api"), tmp, { recursive: true });
 fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
 const api = (await import(pathToFileURL(path.join(tmp, "main.js")))).default,
   environment = host(),
-  port = 15262,
+  port = Number(process.env.PISKEL_TEST_PORT ?? 15262),
   origin = `http://127.0.0.1:${port}`;
 const headers = JSON.parse(fs.readFileSync(path.join(pkg, "holm.json"))).web
   .headers[0].set;
@@ -24,6 +26,7 @@ const mimes = {
   ".woff": "font/woff",
   ".ttf": "font/ttf",
   ".svg": "image/svg+xml",
+  ".gif": "image/gif",
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".piskel": "application/json",
@@ -57,19 +60,24 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
-    if (pathname === "/p/create/sprite") {
-      res.writeHead(308, { location: "/p/create/sprite/" + u.search });
+    if (pathname === "/p/create/sprite" || pathname === "/kids") {
+      res.writeHead(308, { location: pathname + "/" + u.search });
       return res.end();
     }
-    const f = path.resolve(
-      web,
-      "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname)
-    );
-    if (
-      !f.startsWith(web + path.sep) ||
-      !fs.existsSync(f) ||
-      !fs.statSync(f).isFile()
-    ) {
+    const rel =
+      "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname);
+    const f = (overlay ? [overlay, web] : [web])
+      .map((dir) => {
+        const candidate = path.resolve(dir, rel);
+        if (!candidate.startsWith(dir + path.sep) || !fs.existsSync(candidate))
+          return null;
+        const real = fs.realpathSync(candidate);
+        return real.startsWith(dir + path.sep) && fs.statSync(real).isFile()
+          ? real
+          : null;
+      })
+      .find(Boolean);
+    if (!f) {
       res.writeHead(404);
       return res.end();
     }

@@ -73,14 +73,8 @@ try {
     /<\/head>/,
     `<link rel="stylesheet" href="/css/${css}">${tabIcon}<meta name="theme-color" content="#222222"></head>`
   );
-  once(
-    /<script type="text\/template" id="save-localstorage-partial">/,
-    '<script type="text/template" id="save-localstorage-partial"><div class="holm-private"><div class="settings-title">Save privately on Holm</div><div class="settings-item"><button type="button" class="button button-primary" data-holm-save>Save to my account</button><div class="save-status">Available to you on this installation. Browser saves and backups stay on this device.</div></div></div>'
-  );
-  once(
-    /<div class="settings-section settings-section-import">/,
-    '<div class="settings-section settings-section-import"><div class="holm-private"><div class="settings-title">Load from my account</div><div class="settings-item"><button type="button" class="button button-primary" data-holm-browse>Browse my sprites</button></div></div>'
-  );
+  const snapshots = path.join(here, "landing/assets");
+  fs.cpSync(snapshots, path.join(web, "home"), { recursive: true });
   once(
     /<div data-test-id="app-header" class="fake-piskelapp-header">/,
     `<div data-test-id="app-header" class="fake-piskelapp-header">${brand}`
@@ -88,6 +82,30 @@ try {
   once(
     /<a\s+href="index\.html"[\s\S]*?>\+<\/a\s*>/,
     `<a href="${editorPath}" target="_blank" rel="noopener" class="new-piskel-desktop button button-primary" title="Create a new sprite">Create Sprite</a>`
+  );
+  // Both entries use the licensed editor; only the normal one receives the account controls.
+  const normal = html;
+  once(/<html lang="en">/, '<html lang="en" data-piskel-mode="kids">');
+  once(
+    /<title>Piskel<\/title>/,
+    `<title>Piskel for Kids</title><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">`
+  );
+  once(/<span>Piskel<\/span>/, "<span>Piskel <small>for Kids</small></span>");
+  once(
+    /href="\/p\/create\/sprite\/" target="_blank"/,
+    'href="/kids/" target="_blank"'
+  );
+  html = html.replace(/<a href="https?:\/\/[^"<>]+"[^>]*>([^<>]*)<\/a>/g, "$1");
+  fs.mkdirSync(path.join(web, "kids"));
+  fs.writeFileSync(path.join(web, "kids/index.html"), html);
+  html = normal;
+  once(
+    /<script type="text\/template" id="save-localstorage-partial">/,
+    '<script type="text/template" id="save-localstorage-partial"><div class="holm-private"><div class="settings-title">Save privately on Holm</div><div class="settings-item"><button type="button" class="button button-primary" data-holm-save>Save to my account</button><div class="save-status">Available to you on this installation. Browser saves and backups stay on this device.</div></div></div>'
+  );
+  once(
+    /<div class="settings-section settings-section-import">/,
+    '<div class="settings-section settings-section-import"><div class="holm-private"><div class="settings-title">Load from my account</div><div class="settings-item"><button type="button" class="button button-primary" data-holm-browse>Browse my sprites</button></div></div>'
   );
   const editorDir = path.join(web, "p/create/sprite");
   fs.mkdirSync(editorDir, { recursive: true });
@@ -97,13 +115,24 @@ try {
     "misc/unused_assets/favicon.png",
     path.join(web, "brand/piskel-tab.png")
   );
-  copy(path.join(here, "landing/style.css"), path.join(web, "landing.css"));
-  fs.writeFileSync(path.join(web, "index.html"), landing(buildStudies(web)));
+  copy(path.join(here, "landing/menu.js"), path.join(web, "home/menu.js"));
+  fs.writeFileSync(
+    path.join(web, "landing.css"),
+    read(path.join(here, "landing/layout.css")) +
+      "\n" +
+      read(path.join(here, "landing/style.css"))
+  );
+  const studies = buildStudies(web);
+  fs.writeFileSync(
+    path.join(web, "examples/catalog.json"),
+    JSON.stringify(studies.map((s) => s.key))
+  );
+  fs.writeFileSync(path.join(web, "index.html"), landing(studies));
   const licenses = [
     "Piskel — original editor by Julian Descottes and contributors. https://github.com/piskelapp/piskel",
     "Independent preview. Modified files: optional entry/build, account saves and recovery scope, template escaping and notification rendering. No upstream endorsement.",
     read("LICENSE"),
-    "Includes the original Piskel tab artwork from misc/unused_assets/favicon.png. The three new example animations are original adapter artwork, distributed under Apache-2.0. The official website bitmap wordmark and gallery artwork are not redistributed in this package.",
+    "Includes the original Piskel tab artwork from misc/unused_assets/favicon.png. All 21 example studies are original adapter artwork, distributed under Apache-2.0. The hero is a capture of the licensed editor displaying our Moon moth study. The official website wordmark, gallery art and project files are not redistributed in this package.",
     read(path.join(here, "credits.txt"))
   ];
   for (const name of fs.readdirSync(path.join(here, "licenses")).sort())

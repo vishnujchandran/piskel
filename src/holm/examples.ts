@@ -4,11 +4,22 @@ import type { Piskel } from "@/model/Piskel";
 import { Deserializer } from "@/utils/serialization/Deserializer";
 
 // Only load a bundled example on an explicit example link; never import a caller-supplied URL.
-export async function openExample(key: string | null): Promise<void> {
-  if (!key || !["moon-moth", "pond-scout", "ember-lamp"].includes(key)) {
+export async function openExample(params: URLSearchParams): Promise<void> {
+  const key = params.get("spriteKey") ?? params.get("example");
+  if (!key || !/^[a-z][a-z0-9-]{0,63}$/.test(key)) {
     return;
   }
   try {
+    const catalog = await fetch("/examples/catalog.json", {
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!catalog.ok) {
+      throw Error("Could not load example catalog");
+    }
+    const keys: unknown = await catalog.json();
+    if (!Array.isArray(keys) || !keys.includes(key)) {
+      return;
+    }
     const r = await fetch(`/examples/${key}.piskel`, {
       signal: AbortSignal.timeout(6000)
     });
@@ -32,6 +43,13 @@ export async function openExample(key: string | null): Promise<void> {
     });
     app.piskelController?.setPiskel(sprite);
     $.publish(Events.PISKEL_SAVED);
+    // The public gallery's spriteKey is a one-time import, not a remote save ID.
+    if (params.has("spriteKey")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("spriteKey");
+      url.searchParams.delete("code");
+      window.history.replaceState(null, "", url);
+    }
   } catch {
     $.publish(Events.SHOW_NOTIFICATION, [
       {

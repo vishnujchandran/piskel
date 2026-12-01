@@ -36,7 +36,7 @@ export class PiskelDatabase {
   static DB_NAME: string = DB_NAME;
 
   init(): Promise<IDBDatabase | null> {
-    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+    const request = window.indexedDB.open(PiskelDatabase.DB_NAME, DB_VERSION);
     request.onupgradeneeded = this.onUpgradeNeeded_.bind(this);
 
     return _requestPromise(request).then((event: Event) => {
@@ -53,7 +53,11 @@ export class PiskelDatabase {
     // Create an object store "piskels" with the autoIncrement flag set as true.
     const objectStore = db.createObjectStore("piskels", { keyPath: "name" });
     objectStore.transaction.oncomplete = () => {
-      MigrateLocalStorageToIndexedDb.migrate(this);
+      // Only the original database owns the legacy saves. A separate Kids DB
+      // must never migrate (and subsequently delete) the normal editor's saves.
+      if (db.name === DB_NAME) {
+        MigrateLocalStorageToIndexedDb.migrate(this);
+      }
     };
   }
 

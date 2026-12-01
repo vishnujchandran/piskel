@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
+import { characters, handheld, scenes } from "./worlds.mjs";
 
 const SIZE = 24;
 const studies = [
@@ -148,12 +149,15 @@ function chunk(type, bytes) {
   return block;
 }
 function png(frames, palette) {
-  const width = SIZE * frames.length,
+  const frameWidth = frames[0][0].length,
+    height = frames[0].length,
+    width = frameWidth * frames.length,
     stride = 1 + width * 4,
-    scan = Buffer.alloc(stride * SIZE);
-  for (let y = 0; y < SIZE; y++)
+    scan = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
-      const hex = palette[frames[Math.floor(x / SIZE)][y][x % SIZE]];
+      const hex =
+        palette[frames[Math.floor(x / frameWidth)][y][x % frameWidth]];
       if (hex) {
         const i = y * stride + 1 + x * 4;
         Buffer.from(hex.slice(1), "hex").copy(scan, i);
@@ -162,7 +166,7 @@ function png(frames, palette) {
     }
   const head = Buffer.alloc(13);
   head.writeUInt32BE(width);
-  head.writeUInt32BE(SIZE, 4);
+  head.writeUInt32BE(height, 4);
   head[8] = 8;
   head[9] = 6;
   return Buffer.concat([
@@ -175,21 +179,41 @@ function png(frames, palette) {
 export function buildStudies(web) {
   const dir = path.join(web, "examples");
   fs.mkdirSync(dir);
-  for (const s of studies) {
-    const frames = s.poses.map((p) => pixels(s, p));
-    const sheet = png(frames, s.palette);
-    fs.writeFileSync(path.join(dir, s.key + ".png"), sheet);
-    const layer = {
-      name: "Pixels",
-      opacity: 1,
-      frameCount: frames.length,
-      chunks: [
-        {
-          layout: frames.map((_, i) => [i]),
-          base64PNG: "data:image/png;base64," + sheet.toString("base64")
-        }
-      ]
-    };
+  const sprites = [...studies, ...characters];
+  return [...sprites, ...sprites.map(handheld), ...scenes].map((s) => {
+    const layers = s.layers ?? [
+      { name: "Pixels", frames: s.poses.map((p) => pixels(s, p)) }
+    ];
+    const base = layers[0].frames,
+      width = base[0][0].length,
+      height = base[0].length,
+      frames = base.length;
+    const flat = base.map((f, i) =>
+      f.map((r, y) =>
+        r.map((_, x) =>
+          layers.reduce(
+            (v, l) => (l.frames[i][y][x] === "." ? v : l.frames[i][y][x]),
+            "."
+          )
+        )
+      )
+    );
+    fs.writeFileSync(path.join(dir, s.key + ".png"), png(flat, s.palette));
+    const native = layers.map((l) =>
+      JSON.stringify({
+        name: l.name,
+        opacity: 1,
+        frameCount: frames,
+        chunks: [
+          {
+            layout: l.frames.map((_, i) => [i]),
+            base64PNG:
+              "data:image/png;base64," +
+              png(l.frames, s.palette).toString("base64")
+          }
+        ]
+      })
+    );
     fs.writeFileSync(
       path.join(dir, s.key + ".piskel"),
       JSON.stringify({
@@ -197,14 +221,22 @@ export function buildStudies(web) {
         piskel: {
           name: s.name,
           description: s.desc,
-          width: SIZE,
-          height: SIZE,
+          width,
+          height,
           fps: s.fps,
-          layers: [JSON.stringify(layer)],
+          layers: native,
           hiddenFrames: []
         }
       })
     );
-  }
-  return studies;
+    return {
+      key: s.key,
+      name: s.name,
+      category: s.category ?? "Sprite examples",
+      width,
+      height,
+      frames,
+      fps: s.fps
+    };
+  });
 }

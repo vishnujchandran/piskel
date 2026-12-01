@@ -14,7 +14,7 @@ import {
   downloadPiskelFile,
   openSaveSettingsPanel
 } from "../../tests/e2e/playwright/testutils";
-const origin = "http://127.0.0.1:15262";
+const origin = `http://127.0.0.1:${Number(process.env.PISKEL_TEST_PORT ?? 15262)}`;
 async function openEditor(page: Page) {
   await page.goto("/p/create/sprite/");
   await expect(
