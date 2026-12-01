@@ -58,7 +58,7 @@ export const Template = {
 
         template = template.replace(
           new RegExp("\\{\\{" + key + "\\}\\}", "g"),
-          String(value)
+          () => String(value)
         );
       }
     }
@@ -87,7 +87,7 @@ export const Template = {
 
     dummyEl.innerHTML = "";
 
-    return sanitizedString;
+    return sanitizedString.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   },
 
   _getDummyEl(): HTMLElement {

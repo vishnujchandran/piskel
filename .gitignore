@@ -25,6 +25,7 @@ nbproject
 diff.txt
 
 # build destination
+/dist/
 dest
 build/closure/closure_compiled_binary.js
 out

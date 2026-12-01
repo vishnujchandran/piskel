@@ -1,0 +1,172 @@
+.fake-piskelapp-header .piskel-brand {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    bold 20px / 1 Arial,
+    sans-serif;
+  color: #fff;
+  text-decoration: none;
+}
+.fake-piskelapp-header .piskel-brand img {
+  image-rendering: pixelated;
+}
+.fake-piskelapp-header .new-piskel-desktop {
+  width: auto;
+  min-width: 80px;
+  padding: 0 10px;
+  font:
+    700 13px / 26px Arial,
+    sans-serif;
+}
+.fake-piskelapp-header .piskel-name {
+  display: inline-block;
+  max-width: calc(100% - 290px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  vertical-align: top;
+}
+.holm-account {
+  position: absolute;
+  right: 115px;
+  top: 5px;
+  line-height: 1.3;
+  text-align: left;
+  font:
+    14px Arial,
+    sans-serif;
+  color: #eee;
+}
+.holm-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1px solid #666;
+  background: #333;
+  color: gold;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.holm-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.holm-person::before,
+.holm-person::after {
+  content: "";
+  display: block;
+  background: currentColor;
+  margin: auto;
+}
+.holm-person::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.holm-person::after {
+  width: 15px;
+  height: 8px;
+  border-radius: 10px 10px 2px 2px;
+  margin-top: 2px;
+}
+.holm-panel,
+.holm-library {
+  border: 1px solid #666;
+  background: #292929;
+  color: #fff;
+  padding: 12px;
+  box-shadow: 0 4px 12px #1118;
+  border-radius: 3px;
+}
+.holm-panel {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  min-width: 125px;
+}
+.holm-panel a {
+  display: block;
+  color: gold;
+  padding: 6px 3px;
+}
+.holm-panel [role="status"]:empty {
+  display: none;
+}
+.holm-private {
+  display: none;
+}
+.holm-member .holm-private {
+  display: block;
+}
+.holm-account :focus-visible,
+.holm-library :focus-visible {
+  outline: 2px solid gold;
+  outline-offset: 2px;
+}
+.holm-library {
+  width: min(450px, 85vw);
+  max-height: 76vh;
+  font:
+    14px Arial,
+    sans-serif;
+}
+.holm-library::backdrop {
+  background: #0009;
+}
+.holm-library h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.holm-list {
+  margin: 8px 0 16px;
+  overflow: auto;
+  max-height: 50vh;
+}
+.holm-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #555;
+}
+.holm-row span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.holm-row small {
+  display: block;
+  color: #ccc;
+}
+.holm-lock {
+  display: none;
+}
+.holm-locked .holm-lock {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  position: fixed;
+  inset: 0;
+  background: #222;
+  color: white;
+  z-index: 30000;
+}
+.holm-locked > :not(.holm-lock) {
+  visibility: hidden !important;
+}
+.holm-working [data-holm-save],
+.holm-working [data-holm-browse] {
+  opacity: 0.55;
+  pointer-events: none;
+}

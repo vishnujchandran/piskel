@@ -21,9 +21,20 @@ export class NotificationController {
     const message = document.createElement("div");
     message.id = "user-message";
     message.className = "user-message";
-    message.innerHTML = messageInfo.content;
-    message.innerHTML =
-      message.innerHTML + '<div title="Close message" class="close">x</div>';
+    message.append(document.createTextNode(messageInfo.content));
+    if (messageInfo.performanceLink) {
+      const link = document.createElement("a");
+      link.href = "#";
+      link.style.color = "red";
+      link.dataset.performanceInfoLink = "true";
+      link.textContent = "learn more?";
+      message.append(link);
+    }
+    const close = document.createElement("div");
+    close.className = "close";
+    close.title = "Close message";
+    close.textContent = "x";
+    message.append(close);
     document.body.appendChild(message);
 
     Dom.getElement<HTMLElement>(".close", message).addEventListener(

@@ -4,6 +4,7 @@ import { Environment } from "@/utils/Environment";
 import { assertInitialized } from "@/utils/core";
 
 export class BeforeUnloadService {
+  static confirmedSessionExit = false;
   piskelController: PublicPiskelController;
 
   constructor(piskelController: PublicPiskelController) {
@@ -39,6 +40,7 @@ export class BeforeUnloadService {
     // nature of IndexedDB.
     assertInitialized(app.backupService, "backupService").backup();
     if (
+      !BeforeUnloadService.confirmedSessionExit &&
       assertInitialized(app.savedStatusService, "savedStatusService").isDirty()
     ) {
       const confirmationMessage =

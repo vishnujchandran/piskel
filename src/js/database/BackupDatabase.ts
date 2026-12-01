@@ -53,7 +53,7 @@ export class BackupDatabase {
    * Returns a promise that resolves when the database is opened.
    */
   init(): Promise<IDBDatabase | null | void> {
-    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+    const request = window.indexedDB.open(BackupDatabase.DB_NAME, DB_VERSION);
     request.onupgradeneeded = this.onUpgradeNeeded_.bind(this);
 
     return _requestPromise(request)

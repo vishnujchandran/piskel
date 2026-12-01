@@ -7,6 +7,7 @@ import type { BaseTool } from "./tools/drawing/BaseTool";
 export type DialogShowInfo = { dialogId: string; initArgs?: unknown };
 
 export type NotificationInfo = {
+  performanceLink?: boolean;
   content: string;
   hideDelay?: number;
   behavior?: string;

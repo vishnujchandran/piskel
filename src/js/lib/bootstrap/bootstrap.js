@@ -154,7 +154,29 @@
       var $tip = this.tip()
         , title = this.getTitle()
 
-      $tip.find('.tooltip-inner')[this.options.html ? 'html' : 'text'](title)
+      // Tooltip titles are attributes and may contain user-controlled labels. Preserve
+      // Piskel's layout markup without handing those attributes to jQuery as HTML.
+      var inner = $tip.find('.tooltip-inner')[0]
+      inner.textContent = ''
+      if (this.options.html) {
+        var source = document.createElement('template')
+        source.innerHTML = String(title)
+        function copyTextAndLayout(node, parent) {
+          if (node.nodeType === 3) { parent.appendChild(document.createTextNode(node.data)); return }
+          if (node.nodeType !== 1) return
+          var allowed = /^(SPAN|DIV|BR|KBD|B|EM|STRONG)$/.test(node.tagName)
+          var next = allowed ? document.createElement(node.tagName.toLowerCase()) : parent
+          if (allowed) {
+            var classes = (node.getAttribute('class') || '').split(/\s+/).filter(function (c) {
+              return /^(highlight|tooltip-[\w-]+|cheatsheet-helptext-tooltip[\w-]*|icon-[\w-]+)$/.test(c)
+            })
+            next.className = classes.join(' ')
+            parent.appendChild(next)
+          }
+          Array.prototype.forEach.call(node.childNodes, function (child) { copyTextAndLayout(child, next) })
+        }
+        Array.prototype.forEach.call(source.content.childNodes, function (node) { copyTextAndLayout(node, inner) })
+      } else { inner.textContent = title }
       $tip.removeClass('fade in top bottom left right')
     }
 

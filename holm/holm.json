@@ -1,0 +1,21 @@
+{
+  "name": "piskel",
+  "title": "Piskel",
+  "description": "Pixel art and animation editor with optional private sprite saves.",
+  "themeColor": "#222222",
+  "connectedAgents": false,
+  "surfaces": { "web": { "renderer": "off" } },
+  "web": {
+    "spa": false,
+    "headers": [
+      {
+        "path": "/*",
+        "set": {
+          "Referrer-Policy": "no-referrer",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        }
+      }
+    ]
+  }
+}

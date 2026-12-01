@@ -21,6 +21,8 @@
   },
   "main": "./dest/prod/index.html",
   "scripts": {
+    "build:holm": "node holm/build.mjs",
+    "test:holm": "node --test holm/tests/*.test.mjs",
     "prepare": "husky",
     "build": "npm run build:sprites && vite build && node scripts/partials.js",
     "build:sprites": "node scripts/sprite.js",

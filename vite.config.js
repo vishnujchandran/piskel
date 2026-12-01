@@ -7,6 +7,7 @@ const cssReplace = require('./vite-plugins/css-replace');
 // Computed once per build, so that all the emitted names share it.
 const version = '-' + dateFormat(new Date(), 'yyyy-mm-dd-hh-MM');
 const srcDir = path.resolve(__dirname, 'src');
+const holm = process.env.PISKEL_TARGET === 'holm';
 
 /** @type {import('vite').UserConfig} */
 module.exports = {
@@ -26,7 +27,7 @@ module.exports = {
   ],
 
   build: {
-    outDir: path.resolve(__dirname, 'dest/prod'),
+    outDir: path.resolve(__dirname, holm ? 'dest/holm-client' : 'dest/prod'),
     emptyOutDir: true,
     target: 'es2020',
     sourcemap: true,
@@ -36,7 +37,7 @@ module.exports = {
     minify: false,
     assetsInlineLimit: 0,
     rollupOptions: {
-      input: path.resolve(srcDir, 'js/main.ts'),
+      input: path.resolve(srcDir, holm ? 'holm/editor.ts' : 'js/main.ts'),
       output: {
         format: 'iife',
         entryFileNames: bundleClassic.APP_CHUNK,

@@ -91,10 +91,8 @@ export class UserWarningController {
     if (shouldDisplayWarning && !isWarningDisplayed) {
       $.publish(Events.SHOW_NOTIFICATION, [
         {
-          content:
-            "Performance problem detected, " +
-            '<a href="#" style="color:red;" data-performance-info-link="true">' +
-            "learn more?</a>",
+          content: "Performance problem detected, ",
+          performanceLink: true,
           hideDelay: 5000
         }
       ]);

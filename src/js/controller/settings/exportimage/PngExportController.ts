@@ -311,6 +311,8 @@ export class PngExportController extends AbstractSettingController {
       const target = assertInitialized(popup, "popup");
       target.document.title = dataUri;
       target.document.body.innerHTML = html;
+      const textarea = target.document.querySelector("textarea");
+      textarea?.addEventListener("click", () => textarea.select());
     }, 500);
   }
 
